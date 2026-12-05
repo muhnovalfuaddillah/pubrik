@@ -109,7 +109,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/spare-parts', [SparePartController::class, 'store'])->name('spare-parts.store');
     Route::get('/spare-parts/create-catalog', [SparePartController::class, 'createCatalog'])->name('spare-parts.create-catalog');
     Route::post('/spare-parts/catalog', [SparePartController::class, 'storeCatalog'])->name('spare-parts.store-catalog');
+    Route::get('/spare-parts/catalog/{id}/edit', [SparePartController::class, 'editCatalog'])->name('spare-parts.edit-catalog');
+    Route::put('/spare-parts/catalog/{id}', [SparePartController::class, 'updateCatalog'])->name('spare-parts.update-catalog');
+    Route::delete('/spare-parts/catalog/{id}', [SparePartController::class, 'destroyCatalog'])->name('spare-parts.destroy-catalog');
     Route::post('/spare-parts/catalog/{id}/stock', [SparePartController::class, 'updateStock'])->name('spare-parts.update-stock');
+    Route::get('/spare-parts/{id}/edit', [SparePartController::class, 'edit'])->name('spare-parts.edit');
+    Route::put('/spare-parts/{id}', [SparePartController::class, 'update'])->name('spare-parts.update');
+    Route::delete('/spare-parts/{id}', [SparePartController::class, 'destroy'])->name('spare-parts.destroy');
 
     // 11. Data Engineering (Manajemen Akun Teknisi)
     Route::get('/engineers', [EngineeringStaffController::class, 'index'])->name('engineers.index');

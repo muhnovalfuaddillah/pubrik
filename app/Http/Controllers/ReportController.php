@@ -180,7 +180,7 @@ class ReportController extends Controller
                     ]);
                 }
             } elseif ($reportType === 'spareparts') {
-                fputcsv($file, ['Tanggal Ganti', 'Kode Mesin', 'Nama Mesin', 'Area', 'Line / Lokasi', 'Nama Part', 'Kode Part', 'Jumlah', 'Satuan', 'Total Biaya (Rp)', 'Teknisi PIC']);
+                fputcsv($file, ['Tanggal Ganti', 'Kode Mesin', 'Nama Mesin', 'Area', 'Line / Lokasi', 'Nama Part', 'Kode Part', 'Jumlah', 'Satuan', 'Teknisi PIC']);
                 $parts = SparePart::with(['machine', 'user'])
                     ->when($year, fn($q) => $q->whereYear('replaced_date', $year))
                     ->when($month, fn($q) => $q->whereMonth('replaced_date', $month))
@@ -200,7 +200,6 @@ class ReportController extends Controller
                         $p->part_code,
                         $p->quantity,
                         $p->unit,
-                        $p->cost,
                         $p->user?->name,
                     ]);
                 }

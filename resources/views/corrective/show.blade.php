@@ -204,9 +204,9 @@
                             <div class="flex items-center justify-between text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                                 <div>
                                     <span class="font-extrabold text-slate-900 block">{{ $sp->part_name }}</span>
-                                    <span class="text-[10px] text-slate-400 font-semibold">{{ $sp->part_code ?? 'Non-katalog' }} &bull; Qty: {{ $sp->quantity }}</span>
+                                    <span class="text-[10px] text-slate-400 font-semibold">{{ $sp->part_code ?? 'Non-katalog' }}</span>
                                 </div>
-                                <span class="text-xs font-black text-slate-700">Rp {{ number_format($sp->cost, 0, ',', '.') }}</span>
+                                <span class="text-xs font-black text-slate-700">{{ $sp->quantity }} {{ $sp->unit }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -299,9 +299,8 @@
                             <option value="{{ $c->id }}"
                                     data-name="{{ $c->name }}"
                                     data-code="{{ $c->code }}"
-                                    data-unit="{{ $c->unit }}"
-                                    data-price="{{ $c->price }}">
-                                [{{ $c->code }}] {{ $c->name }} (Stok: {{ $c->stock }} {{ $c->unit }}) - Rp {{ number_format($c->price, 0, ',', '.') }}
+                                    data-unit="{{ $c->unit }}">
+                                [{{ $c->code }}] {{ $c->name }} (Stok: {{ $c->stock }} {{ $c->unit }})
                             </option>
                         @endforeach
                     </select>
@@ -319,7 +318,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Diganti (Qty):</label>
                         <input type="number" step="0.1" id="repairPartQty" name="part_qty" value="{{ old('part_qty', 1) }}" min="0.1" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2">
@@ -334,10 +333,6 @@
                             <option value="kg">kg</option>
                             <option value="roll">roll</option>
                         </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Estimasi Biaya Total (Rp):</label>
-                        <input type="number" id="repairPartCost" name="part_cost" value="{{ old('part_cost') }}" min="0" placeholder="Contoh: 150000" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2">
                     </div>
                 </div>
             </div>
@@ -409,8 +404,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const partName = document.getElementById('repairPartName');
     const partCode = document.getElementById('repairPartCode');
     const partUnit = document.getElementById('repairPartUnit');
-    const partQty = document.getElementById('repairPartQty');
-    const partCost = document.getElementById('repairPartCost');
 
     if (catSel) {
         catSel.addEventListener('change', function() {
@@ -418,22 +411,10 @@ document.addEventListener('DOMContentLoaded', function() {
             if (opt && opt.value) {
                 partName.value = opt.dataset.name || '';
                 partCode.value = opt.dataset.code || '';
-                if (opt.dataset.unit) partUnit.value = opt.dataset.unit;
-                const unitPrice = parseFloat(opt.dataset.price || 0);
-                const qty = parseFloat(partQty.value || 1);
-                if (!isNaN(unitPrice)) partCost.value = Math.round(unitPrice * qty);
+                if (opt.dataset.unit) partUnit.value = opt.dataset.unit.toLowerCase();
             } else {
                 partName.value = '';
                 partCode.value = '';
-                partCost.value = '';
-            }
-        });
-        partQty.addEventListener('input', function() {
-            const opt = catSel.options[catSel.selectedIndex];
-            if (opt && opt.value) {
-                const unitPrice = parseFloat(opt.dataset.price || 0);
-                const qty = parseFloat(this.value || 1);
-                if (!isNaN(unitPrice) && !isNaN(qty)) partCost.value = Math.round(unitPrice * qty);
             }
         });
     }

@@ -295,8 +295,8 @@
                                 </span>
                             </div>
                             <div class="text-right">
-                                <span class="font-black text-slate-900 block">{{ $sp->quantity }} Unit</span>
-                                <span class="text-[10px] text-slate-500 font-semibold">Rp {{ number_format($sp->cost, 0, ',', '.') }}</span>
+                                <span class="font-black text-slate-900 block">{{ $sp->quantity }} {{ $sp->unit ?? 'Unit' }}</span>
+                                <a href="{{ route('spare-parts.edit', $sp->id) }}" class="text-[10px] text-indigo-600 font-bold hover:underline">Edit</a>
                             </div>
                         </div>
                     @endforeach

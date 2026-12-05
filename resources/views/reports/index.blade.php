@@ -525,16 +525,12 @@
                             <th class="w-28">Area</th>
                             <th class="w-28">Line / Lokasi</th>
                             <th>Nama Komponen & Kode Part</th>
-                            <th class="w-20 text-center">Jumlah</th>
-                            <th class="w-28 text-right">Biaya Satuan</th>
-                            <th class="w-32 text-right">Total Biaya (Rp)</th>
+                            <th class="w-24 text-center">Jumlah</th>
                             <th class="w-32">Teknisi PIC</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @php $totalCostAll = 0; @endphp
                         @forelse($data as $idx => $sp)
-                            @php $totalCostAll += $sp->cost; @endphp
                             <tr>
                                 <td class="text-center font-bold">{{ $idx + 1 }}</td>
                                 <td class="font-bold">{{ $sp->replaced_date?->format('d/m/Y') }}</td>
@@ -544,25 +540,14 @@
                                 <td class="font-bold text-slate-700">{{ $sp->machine?->location }}</td>
                                 <td>{{ $sp->part_name }} <span class="text-[10px] text-slate-500">({{ $sp->part_code ?? '-' }})</span></td>
                                 <td class="text-center font-black">{{ $sp->quantity }} {{ $sp->unit }}</td>
-                                <td class="text-right text-slate-600">Rp {{ number_format($sp->cost / max(1, $sp->quantity), 0, ',', '.') }}</td>
-                                <td class="text-right font-black text-slate-900">Rp {{ number_format($sp->cost, 0, ',', '.') }}</td>
                                 <td class="font-semibold">{{ $sp->user?->name ?? 'Teknisi' }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="11" class="text-center py-6 text-slate-400">Tidak ada rekaman penggantian spare part untuk filter ini.</td>
+                                <td colspan="9" class="text-center py-6 text-slate-400">Tidak ada rekaman penggantian spare part untuk filter ini.</td>
                             </tr>
                         @endforelse
                     </tbody>
-                    @if($data->count() > 0)
-                        <tfoot>
-                            <tr class="bg-slate-100 font-black">
-                                <td colspan="9" class="text-right uppercase py-2">Total Pengeluaran Spare Part:</td>
-                                <td class="text-right font-black text-emerald-800 py-2">Rp {{ number_format($totalCostAll, 0, ',', '.') }}</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    @endif
                 </table>
             </div>
         @endif

@@ -47,9 +47,9 @@
             <span class="text-[10px] text-rose-600 font-medium">&le; Batas Minimum Stok</span>
         </div>
         <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 shadow-xs">
-            <span class="text-[10px] text-emerald-600 font-extrabold uppercase tracking-wider block">Total Biaya Komponen</span>
-            <span class="text-2xl font-black text-emerald-800 mt-0.5 block">Rp {{ number_format($stats['total_cost_spent'], 0, ',', '.') }}</span>
-            <span class="text-[10px] text-emerald-600 font-medium">Nilai Part Terpakai di Mesin</span>
+            <span class="text-[10px] text-emerald-600 font-extrabold uppercase tracking-wider block">Total Penggantian Part</span>
+            <span class="text-2xl font-black text-emerald-800 mt-0.5 block">{{ number_format($stats['total_usages']) }} Kali</span>
+            <span class="text-[10px] text-emerald-600 font-medium">Riwayat Part Terpasang di Mesin</span>
         </div>
     </div>
 
@@ -78,15 +78,15 @@
                                 <th class="py-3 px-4">Kategori</th>
                                 <th class="py-3 px-4">Lokasi Rak (Bin)</th>
                                 <th class="py-3 px-4 text-center">Stok Gudang</th>
-                                <th class="py-3 px-4">Harga Satuan</th>
                                 <th class="py-3 px-4 text-center">Tambah Stok</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            @foreach($catalogs as $c)
+                            @forelse($catalogs as $c)
                                 <tr class="hover:bg-slate-50/80 transition-colors {{ $c->stock <= $c->minimum_stock ? 'bg-rose-50/30' : '' }}">
                                     <!-- Kode -->
-                                    <td class="py-3.5 px-4 font-black text-orange-700">
+                                    <td class="py-3.5 px-4 font-black text-orange-700 whitespace-nowrap">
                                         {{ $c->code }}
                                     </td>
 
@@ -120,23 +120,42 @@
                                         <span class="text-[10px] text-slate-400 font-bold block">{{ $c->unit }}</span>
                                     </td>
 
-                                    <!-- Harga -->
-                                    <td class="py-3.5 px-4 font-extrabold text-slate-800">
-                                        Rp {{ number_format($c->price, 0, ',', '.') }}
-                                    </td>
-
                                     <!-- Form Cepat Tambah Stok -->
-                                    <td class="py-3.5 px-4 text-center">
+                                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                         <form method="POST" action="{{ route('spare-parts.update-stock', $c->id) }}" class="inline-flex items-center space-x-1">
                                             @csrf
-                                            <input type="number" name="adjustment" value="5" min="1" class="w-14 text-center text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg py-1 px-1">
+                                            <input type="number" name="add_stock" value="5" min="1" class="w-14 text-center text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg py-1 px-1">
                                             <button type="submit" class="btn-press px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold" title="Tambah Stok">
                                                 + Tambah
                                             </button>
                                         </form>
                                     </td>
+
+                                    <!-- Aksi Edit / Hapus -->
+                                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center space-x-1.5">
+                                            <a href="{{ route('spare-parts.edit-catalog', $c->id) }}" class="btn-press px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-bold transition-all inline-flex items-center space-x-1">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                <span>Edit</span>
+                                            </a>
+                                            <form method="POST" action="{{ route('spare-parts.destroy-catalog', $c->id) }}" onsubmit="return confirm('Hapus komponen {{ $c->name }} ({{ $c->code }}) dari katalog?');" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-press px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold transition-all inline-flex items-center space-x-1" title="Hapus">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                    <span>Hapus</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="py-10 text-center text-slate-400 font-bold">
+                                        Belum ada item di katalog spare part.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -153,9 +172,9 @@
                                 <th class="py-3 px-4">Mesin & Area</th>
                                 <th class="py-3 px-4">Nama Komponen & Kode</th>
                                 <th class="py-3 px-4 text-center">Jumlah (Qty)</th>
-                                <th class="py-3 px-4">Biaya Total</th>
                                 <th class="py-3 px-4">Teknisi Pemasang</th>
                                 <th class="py-3 px-4">Tiket Kerusakan</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -172,11 +191,8 @@
                                         <span class="font-extrabold text-slate-900 block">{{ $sp->part_name }}</span>
                                         <span class="text-[10px] font-mono text-orange-600 font-bold">{{ $sp->part_code ?: 'Custom' }}</span>
                                     </td>
-                                    <td class="py-3.5 px-4 text-center font-black text-slate-800">
+                                    <td class="py-3.5 px-4 text-center font-black text-slate-800 whitespace-nowrap">
                                         {{ $sp->quantity }} {{ $sp->unit }}
-                                    </td>
-                                    <td class="py-3.5 px-4 font-black text-slate-900">
-                                        Rp {{ number_format($sp->cost, 0, ',', '.') }}
                                     </td>
                                     <td class="py-3.5 px-4 font-semibold text-slate-700">
                                         {{ $sp->user?->name ?? 'Teknisi' }}
@@ -189,6 +205,22 @@
                                         @else
                                             <span class="text-slate-400">Preventif / Rutin</span>
                                         @endif
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center space-x-1.5">
+                                            <a href="{{ route('spare-parts.edit', $sp->id) }}" class="btn-press px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-bold transition-all inline-flex items-center space-x-1">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                <span>Edit</span>
+                                            </a>
+                                            <form method="POST" action="{{ route('spare-parts.destroy', $sp->id) }}" onsubmit="return confirm('Hapus catatan penggantian {{ $sp->part_name }}?');" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-press px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold transition-all inline-flex items-center space-x-1" title="Hapus">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                    <span>Hapus</span>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

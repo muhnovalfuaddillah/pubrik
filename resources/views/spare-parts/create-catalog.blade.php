@@ -84,12 +84,6 @@
                 </div>
             </div>
 
-            <!-- Baris 4: Harga Satuan -->
-            <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Harga Satuan (Rp) <span class="text-rose-500">*</span></label>
-                <input type="number" name="price" value="{{ old('price', 50000) }}" min="0" required class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-            </div>
-
             <!-- Tombol Submit -->
             <div class="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
                 <a href="{{ route('spare-parts.index') }}" class="btn-press px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">

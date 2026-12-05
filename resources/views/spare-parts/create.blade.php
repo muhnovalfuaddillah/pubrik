@@ -59,9 +59,8 @@
                                     data-name="{{ $cat->name }}" 
                                     data-code="{{ $cat->code }}" 
                                     data-unit="{{ $cat->unit }}" 
-                                    data-cost="{{ $cat->price }}"
                                     {{ old('catalog_id') == $cat->id ? 'selected' : '' }}>
-                                {{ $cat->code }} - {{ $cat->name }} ({{ __('Stok:') }} {{ $cat->stock }} {{ $cat->unit }}) - Rp {{ number_format($cat->price, 0, ',', '.') }}
+                                {{ $cat->code }} - {{ $cat->name }} ({{ __('Stok:') }} {{ $cat->stock }} {{ $cat->unit }})
                             </option>
                         @endforeach
                     @endif
@@ -82,8 +81,8 @@
                 </div>
             </div>
 
-            <!-- Baris 3: Quantity, Satuan, Estimasi Biaya -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Baris 3: Quantity & Satuan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">{{ __('Jumlah (Quantity)') }} *</label>
                     <input type="number" step="0.1" name="quantity" value="{{ old('quantity', 1) }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500">
@@ -99,11 +98,6 @@
                         <option value="kg" {{ old('unit') == 'kg' ? 'selected' : '' }}>kg</option>
                         <option value="roll" {{ old('unit') == 'roll' ? 'selected' : '' }}>roll</option>
                     </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">{{ __('Estimasi Biaya Total (Rp)') }}</label>
-                    <input type="number" id="part_cost" name="cost" value="{{ old('cost') }}" placeholder="Contoh: 150000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-sky-500">
                 </div>
             </div>
 
@@ -147,7 +141,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const partName = document.getElementById('part_name');
     const partCode = document.getElementById('part_code');
     const partUnit = document.getElementById('part_unit');
-    const partCost = document.getElementById('part_cost');
 
     if (catalogSelect) {
         catalogSelect.addEventListener('change', function() {
@@ -155,8 +148,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (opt && opt.value) {
                 if (opt.dataset.name) partName.value = opt.dataset.name;
                 if (opt.dataset.code) partCode.value = opt.dataset.code;
-                if (opt.dataset.unit) partUnit.value = opt.dataset.unit;
-                if (opt.dataset.cost) partCost.value = opt.dataset.cost;
+                if (opt.dataset.unit) partUnit.value = opt.dataset.unit.toLowerCase();
             }
         });
     }

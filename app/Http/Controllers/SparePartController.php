@@ -23,7 +23,7 @@ class SparePartController extends Controller
             'total_catalog' => SparePartCatalog::count(),
             'total_stock' => SparePartCatalog::sum('stock'),
             'low_stock' => SparePartCatalog::whereColumn('stock', '<=', 'minimum_stock')->count(),
-            'total_cost_spent' => SparePart::sum('cost'),
+            'total_usages' => SparePart::count(),
         ];
 
         return view('spare-parts.index', compact('tab', 'catalogs', 'usages', 'stats'));
@@ -42,14 +42,16 @@ class SparePartController extends Controller
             'category' => 'required|string',
             'stock' => 'required|integer|min:0',
             'unit' => 'required|string|max:30',
-            'price' => 'required|numeric|min:0',
             'minimum_stock' => 'required|integer|min:0',
             'location_bin' => 'nullable|string|max:100',
         ]);
 
+        $validated['price'] = 0;
+
         $part = SparePartCatalog::create($validated);
 
         ActivityLog::create([
+            'user_id' => auth()->id(),
             'action_type' => 'sparepart_added',
             'description' => "Komponen baru ditambahkan ke katalog: {$part->code} - {$part->name} (Stok: {$part->stock})",
         ]);
@@ -58,15 +60,69 @@ class SparePartController extends Controller
             ->with('success', "Komponen {$part->name} berhasil ditambahkan!");
     }
 
+    public function editCatalog($id)
+    {
+        $catalog = SparePartCatalog::findOrFail($id);
+        return view('spare-parts.edit-catalog', compact('catalog'));
+    }
+
+    public function updateCatalog(Request $request, $id)
+    {
+        $catalog = SparePartCatalog::findOrFail($id);
+
+        $validated = $request->validate([
+            'code' => 'required|string|unique:spare_part_catalogs,code,' . $catalog->id,
+            'name' => 'required|string|max:255',
+            'category' => 'required|string',
+            'stock' => 'required|integer|min:0',
+            'unit' => 'required|string|max:30',
+            'minimum_stock' => 'required|integer|min:0',
+            'location_bin' => 'nullable|string|max:100',
+        ]);
+
+        $catalog->update($validated);
+
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'action_type' => 'sparepart_updated',
+            'description' => "Katalog komponen diperbarui: {$catalog->code} - {$catalog->name} (Stok: {$catalog->stock} {$catalog->unit})",
+        ]);
+
+        return redirect()->route('spare-parts.index', ['tab' => 'catalog'])
+            ->with('success', "Komponen {$catalog->name} berhasil diperbarui!");
+    }
+
+    public function destroyCatalog($id)
+    {
+        $user = auth()->user();
+        $catalog = SparePartCatalog::findOrFail($id);
+        $name = $catalog->name;
+        $code = $catalog->code;
+
+        ActivityLog::create([
+            'user_id' => $user?->id,
+            'action_type' => 'sparepart_deleted',
+            'description' => "Katalog komponen {$code} - {$name} dihapus oleh " . ($user?->name ?? 'User') . ".",
+        ]);
+
+        $catalog->delete();
+
+        return redirect()->route('spare-parts.index', ['tab' => 'catalog'])
+            ->with('success', "Komponen {$name} ({$code}) berhasil dihapus dari katalog!");
+    }
+
     public function updateStock(Request $request, $id)
     {
         $part = SparePartCatalog::findOrFail($id);
-        $request->validate(['add_stock' => 'required|integer']);
+        $qty = $request->input('add_stock') ?? $request->input('adjustment');
 
-        $part->increment('stock', $request->add_stock);
+        $request->merge(['add_stock' => $qty]);
+        $request->validate(['add_stock' => 'required|integer|min:1']);
+
+        $part->increment('stock', (int) $qty);
 
         return redirect()->route('spare-parts.index', ['tab' => 'catalog'])
-            ->with('success', "Stok {$part->name} berhasil diperbarui (+{$request->add_stock} {$part->unit})!");
+            ->with('success', "Stok {$part->name} berhasil diperbarui (+{$qty} {$part->unit})!");
     }
 
     public function create(Request $request)
@@ -96,7 +152,6 @@ class SparePartController extends Controller
             'part_code' => 'nullable|string|max:100',
             'quantity' => 'required|numeric|min:0.1',
             'unit' => 'required|string|max:50',
-            'cost' => 'nullable|numeric|min:0',
             'replaced_date' => 'required|date',
             'user_id' => 'nullable|exists:users,id',
             'notes' => 'nullable|string',
@@ -113,7 +168,7 @@ class SparePartController extends Controller
         $part = SparePart::create($validated);
 
         ActivityLog::create([
-            'user_id' => $validated['user_id'] ?? null,
+            'user_id' => $validated['user_id'] ?? auth()->id(),
             'machine_id' => $validated['machine_id'],
             'action_type' => 'sparepart_replaced',
             'description' => "Penggantian {$part->quantity} {$part->unit} {$part->part_name} pada {$part->machine->name}",
@@ -121,5 +176,64 @@ class SparePartController extends Controller
 
         return redirect()->route('spare-parts.index', ['tab' => 'usage'])
             ->with('success', "Pencatatan penggantian part '{$part->part_name}' berhasil disimpan!");
+    }
+
+    public function edit($id)
+    {
+        $part = SparePart::findOrFail($id);
+        $machines = Machine::orderBy('code', 'asc')->get();
+        $engineers = User::engineeringPersonnel();
+        $repairs = Repair::latest('reported_at')->take(50)->get();
+
+        return view('spare-parts.edit', compact('part', 'machines', 'engineers', 'repairs'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $part = SparePart::findOrFail($id);
+
+        $validated = $request->validate([
+            'machine_id' => 'required|exists:machines,id',
+            'repair_id' => 'nullable|exists:repairs,id',
+            'part_name' => 'required|string|max:255',
+            'part_code' => 'nullable|string|max:100',
+            'quantity' => 'required|numeric|min:0.1',
+            'unit' => 'required|string|max:50',
+            'replaced_date' => 'required|date',
+            'user_id' => 'nullable|exists:users,id',
+            'notes' => 'nullable|string',
+        ]);
+
+        $part->update($validated);
+
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'machine_id' => $validated['machine_id'],
+            'action_type' => 'sparepart_usage_updated',
+            'description' => "Data penggantian part '{$part->part_name}' ({$part->quantity} {$part->unit}) diperbarui.",
+        ]);
+
+        return redirect()->route('spare-parts.index', ['tab' => 'usage'])
+            ->with('success', "Catatan penggantian part '{$part->part_name}' berhasil diperbarui!");
+    }
+
+    public function destroy($id)
+    {
+        $user = auth()->user();
+        $part = SparePart::findOrFail($id);
+        $partName = $part->part_name;
+        $machineId = $part->machine_id;
+
+        ActivityLog::create([
+            'user_id' => $user?->id,
+            'machine_id' => $machineId,
+            'action_type' => 'sparepart_usage_deleted',
+            'description' => "Catatan penggantian part '{$partName}' dihapus oleh " . ($user?->name ?? 'User') . ".",
+        ]);
+
+        $part->delete();
+
+        return redirect()->route('spare-parts.index', ['tab' => 'usage'])
+            ->with('success', "Catatan penggantian part '{$partName}' berhasil dihapus!");
     }
 }

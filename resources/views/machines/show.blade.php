@@ -294,11 +294,11 @@
                             Kode: {{ $part->part_code ?: '-' }} • Dipasang: {{ $part->replaced_date->format('d M Y') }} oleh <strong>{{ $part->user ? $part->user->name : '-' }}</strong>
                         </span>
                     </div>
-                    <div class="text-right">
+                    <div class="flex items-center space-x-2">
                         <span class="font-bold text-slate-800 block text-sm">{{ $part->quantity }} {{ $part->unit }}</span>
-                        @if($part->cost)
-                            <span class="text-[11px] text-slate-500">Rp {{ number_format($part->cost, 0, ',', '.') }}</span>
-                        @endif
+                        <a href="{{ route('spare-parts.edit', $part->id) }}" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white text-slate-600 border border-slate-200 text-[11px] font-bold transition-all">
+                            Edit
+                        </a>
                     </div>
                 </div>
             @empty
