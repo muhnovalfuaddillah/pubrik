@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class PurchaseRequisition extends Model
 {
@@ -25,7 +24,18 @@ class PurchaseRequisition extends Model
         'pr_date',
         'estimated_cost',
         'pr_notes',
-        // Tahap 2: PO
+        // Tahap 2: Diajukan
+        'submitted_date',
+        'submitted_by',
+        'submitted_photo',
+        'submitted_notes',
+        'submitted_user_id',
+        // Tahap 3: Hold
+        'hold_date',
+        'hold_reason',
+        'hold_photo',
+        'hold_user_id',
+        // Tahap 4: PO
         'po_number',
         'po_photo',
         'po_date',
@@ -33,7 +43,7 @@ class PurchaseRequisition extends Model
         'actual_cost',
         'po_notes',
         'po_user_id',
-        // Tahap 3: Close Order
+        // Tahap 5: Close Order / Barang Datang
         'close_photo',
         'closed_date',
         'received_by',
@@ -43,6 +53,8 @@ class PurchaseRequisition extends Model
 
     protected $casts = [
         'pr_date' => 'date',
+        'submitted_date' => 'date',
+        'hold_date' => 'date',
         'po_date' => 'date',
         'closed_date' => 'date',
         'estimated_cost' => 'decimal:2',
@@ -53,6 +65,16 @@ class PurchaseRequisition extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function submittedUser()
+    {
+        return $this->belongsTo(User::class, 'submitted_user_id');
+    }
+
+    public function holdUser()
+    {
+        return $this->belongsTo(User::class, 'hold_user_id');
     }
 
     public function poUser()
@@ -70,13 +92,27 @@ class PurchaseRequisition extends Model
         return $this->belongsTo(Machine::class, 'machine_id');
     }
 
+    // 5 Stages Definition
+    public static function stages(): array
+    {
+        return [
+            'pr' => '1. PR',
+            'submitted' => '2. Diajukan',
+            'hold' => '3. Hold',
+            'po' => '4. PO',
+            'closed' => '5. Close Order / Barang Datang',
+        ];
+    }
+
     // Helpers
     public function getStageLabelAttribute(): string
     {
         return match ($this->stage) {
-            'pr' => 'Tahap 1: PR (Pengajuan)',
-            'po' => 'Tahap 2: PO (Terbit)',
-            'closed' => 'Tahap 3: Close Order (Selesai)',
+            'pr' => 'Tahap 1: PR',
+            'submitted' => 'Tahap 2: Diajukan',
+            'hold' => 'Tahap 3: Hold',
+            'po' => 'Tahap 4: PO',
+            'closed' => 'Tahap 5: Close Order / Barang Datang',
             default => 'Tahap 1: PR',
         };
     }
@@ -84,9 +120,11 @@ class PurchaseRequisition extends Model
     public function getStageEnAttribute(): string
     {
         return match ($this->stage) {
-            'pr' => 'Stage 1: PR (Requisition)',
-            'po' => 'Stage 2: PO (Issued)',
-            'closed' => 'Stage 3: Close Order (Completed)',
+            'pr' => 'Stage 1: PR',
+            'submitted' => 'Stage 2: Submitted',
+            'hold' => 'Stage 3: Hold',
+            'po' => 'Stage 4: PO',
+            'closed' => 'Stage 5: Close Order / Goods Arrived',
             default => 'Stage 1: PR',
         };
     }
@@ -94,42 +132,57 @@ class PurchaseRequisition extends Model
     public function getProgressPercentAttribute(): int
     {
         return match ($this->stage) {
-            'pr' => 33,
-            'po' => 66,
+            'pr' => 20,
+            'submitted' => 40,
+            'hold' => 60,
+            'po' => 80,
             'closed' => 100,
-            default => 33,
+            default => 20,
         };
     }
 
     public function getStageBadgeClassAttribute(): string
     {
         return match ($this->stage) {
-            'pr' => 'bg-amber-500/10 text-amber-500 border border-amber-500/20',
-            'po' => 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-            'closed' => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
-            default => 'bg-slate-500/10 text-slate-400 border border-slate-500/20',
+            'pr' => 'bg-amber-500/10 text-amber-600 border border-amber-500/25',
+            'submitted' => 'bg-sky-500/10 text-sky-600 border border-sky-500/25',
+            'hold' => 'bg-rose-500/10 text-rose-600 border border-rose-500/25',
+            'po' => 'bg-blue-500/10 text-blue-600 border border-blue-500/25',
+            'closed' => 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/25',
+            default => 'bg-slate-500/10 text-slate-600 border border-slate-500/25',
         };
+    }
+
+    protected function resolveMediaUrl(?string $path): ?string
+    {
+        if (!$path) return null;
+        if (str_starts_with($path, 'http')) return $path;
+        return route('media.show', ['path' => ltrim($path, '/')]);
     }
 
     public function getPrPhotoUrlAttribute(): ?string
     {
-        if (!$this->pr_photo) return null;
-        if (str_starts_with($this->pr_photo, 'http')) return $this->pr_photo;
-        return route('media.show', ['path' => ltrim($this->pr_photo, '/')]);
+        return $this->resolveMediaUrl($this->pr_photo);
+    }
+
+    public function getSubmittedPhotoUrlAttribute(): ?string
+    {
+        return $this->resolveMediaUrl($this->submitted_photo);
+    }
+
+    public function getHoldPhotoUrlAttribute(): ?string
+    {
+        return $this->resolveMediaUrl($this->hold_photo);
     }
 
     public function getPoPhotoUrlAttribute(): ?string
     {
-        if (!$this->po_photo) return null;
-        if (str_starts_with($this->po_photo, 'http')) return $this->po_photo;
-        return route('media.show', ['path' => ltrim($this->po_photo, '/')]);
+        return $this->resolveMediaUrl($this->po_photo);
     }
 
     public function getClosePhotoUrlAttribute(): ?string
     {
-        if (!$this->close_photo) return null;
-        if (str_starts_with($this->close_photo, 'http')) return $this->close_photo;
-        return route('media.show', ['path' => ltrim($this->close_photo, '/')]);
+        return $this->resolveMediaUrl($this->close_photo);
     }
 
     public static function generatePrNumber(): string

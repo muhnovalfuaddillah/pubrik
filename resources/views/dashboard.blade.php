@@ -90,11 +90,11 @@
                 <i class="fa-solid fa-file-invoice-dollar"></i>
             </div>
             <span class="font-black text-sm tracking-tight block">{{ __('PR PENGADAAN') }}</span>
-            <span class="text-[10px] text-amber-100 font-semibold mt-0.5">{{ __('3 Tahap: PR/PO/Close') }}</span>
+            <span class="text-[10px] text-amber-100 font-semibold mt-0.5">{{ __('5 Tahap: PR/Ajukan/Hold/PO/Close') }}</span>
         </a>
     </div>
 
-    <!-- PR PENGADAAN (3 TAHAP FOTO) SUMMARY WIDGET -->
+    <!-- PR PENGADAAN (5 TAHAP) SUMMARY WIDGET -->
     <div class="bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50/50 rounded-3xl p-5 sm:p-6 border border-amber-200/80 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div class="flex items-center space-x-3.5 min-w-0">
             <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white font-black flex items-center justify-center text-xl shrink-0 shadow-md shadow-amber-500/20">
@@ -103,7 +103,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-black uppercase text-amber-900 tracking-wider">{{ __('Purchase Requisition (PR)') }}</span>
-                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-extrabold">{{ __('3 Tahap Foto') }}</span>
+                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-extrabold">{{ __('5 Tahap') }}</span>
                 </div>
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900 truncate">
                     {{ __('Monitoring Alur Pengadaan Spare Part & Material') }}
@@ -111,18 +111,26 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-            <div class="flex items-center gap-2 sm:gap-4 text-xs">
-                <div class="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-center">
-                    <span class="block text-[9px] text-slate-400 font-bold uppercase">{{ __('Tahap 1 PR') }}</span>
+        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 text-center">
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase">1. PR</span>
                     <span class="font-black text-amber-600 text-sm">{{ $prPendingCount }}</span>
                 </div>
-                <div class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-center">
-                    <span class="block text-[9px] text-slate-400 font-bold uppercase">{{ __('Tahap 2 PO') }}</span>
+                <div class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 text-center">
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase">2. Diajukan</span>
+                    <span class="font-black text-sky-600 text-sm">{{ $prSubmittedCount }}</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-white border border-rose-200 text-center">
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase">3. Hold</span>
+                    <span class="font-black text-rose-600 text-sm">{{ $prHoldCount }}</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-center">
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase">4. PO</span>
                     <span class="font-black text-blue-600 text-sm">{{ $poActiveCount }}</span>
                 </div>
-                <div class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-center">
-                    <span class="block text-[9px] text-slate-400 font-bold uppercase">{{ __('Tahap 3 Close') }}</span>
+                <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-center">
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase">5. Datang</span>
                     <span class="font-black text-emerald-600 text-sm">{{ $prClosedCount }}</span>
                 </div>
             </div>

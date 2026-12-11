@@ -57,13 +57,61 @@
     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
         
         <!-- Tab Switcher -->
-        <div class="flex items-center border-b border-slate-200 bg-slate-50/70 px-4 pt-3 gap-2">
-            <a href="{{ route('spare-parts.index', ['tab' => 'catalog']) }}" class="px-5 py-2.5 rounded-t-xl text-xs font-black transition-all {{ $tab === 'catalog' ? 'border-b-2 border-orange-600 text-orange-600 bg-white shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
-                <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Katalog & Stok Gudang ({{ $catalogs->count() }})
-            </a>
-            <a href="{{ route('spare-parts.index', ['tab' => 'usage']) }}" class="px-5 py-2.5 rounded-t-xl text-xs font-black transition-all {{ $tab === 'usage' ? 'border-b-2 border-orange-600 text-orange-600 bg-white shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
-                <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Riwayat Penggantian Per Mesin ({{ $usages->total() }})
-            </a>
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-200 bg-slate-50/70 px-4 pt-3 gap-2">
+            <div class="flex items-center gap-2">
+                <a href="{{ route('spare-parts.index', ['tab' => 'catalog', 'search' => $search ?? '', 'category' => $category ?? 'all']) }}" class="px-5 py-2.5 rounded-t-xl text-xs font-black transition-all {{ $tab === 'catalog' ? 'border-b-2 border-orange-600 text-orange-600 bg-white shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Katalog &amp; Stok Gudang ({{ $catalogs->count() }})
+                </a>
+                <a href="{{ route('spare-parts.index', ['tab' => 'usage', 'search' => $search ?? '']) }}" class="px-5 py-2.5 rounded-t-xl text-xs font-black transition-all {{ $tab === 'usage' ? 'border-b-2 border-orange-600 text-orange-600 bg-white shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Riwayat Penggantian Per Mesin ({{ $usages->total() }})
+                </a>
+            </div>
+        </div>
+
+        <!-- BAR PENCARIAN & FILTER CEPAT -->
+        <div class="p-4 sm:px-6 sm:pt-5 sm:pb-2 border-b border-slate-100 bg-white">
+            <form method="GET" action="{{ route('spare-parts.index') }}" class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                <input type="hidden" name="tab" value="{{ $tab }}">
+
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text"
+                           id="sparePartLiveSearch"
+                           name="search"
+                           value="{{ $search ?? '' }}"
+                           placeholder="{{ $tab === 'catalog' ? 'Cari cepat kode part, nama komponen, kategori, atau lokasi rak...' : 'Cari nama part, kode part, nama mesin, teknisi, atau nomor tiket...' }}"
+                           class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                </div>
+
+                @if($tab === 'catalog')
+                    <select name="category" onchange="this.form.submit()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none focus:border-orange-500">
+                        <option value="all">Semua Kategori</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat }}" {{ ($category ?? 'all') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                        @endforeach
+                    </select>
+
+                    <label class="inline-flex items-center space-x-2 px-3 py-2 rounded-xl border {{ !empty($lowStockOnly) ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600' }} text-xs font-bold cursor-pointer shrink-0">
+                        <input type="checkbox" name="low_stock" value="1" {{ !empty($lowStockOnly) ? 'checked' : '' }} onchange="this.form.submit()" class="rounded text-rose-600 focus:ring-rose-500">
+                        <span>Stok Menipis</span>
+                    </label>
+                @endif
+
+                <button type="submit" class="btn-press px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Cari</span>
+                </button>
+
+                @if(!empty($search) || ($category ?? 'all') !== 'all' || !empty($lowStockOnly))
+                    <a href="{{ route('spare-parts.index', ['tab' => $tab]) }}" class="btn-press px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 text-center">
+                        Reset
+                    </a>
+                @endif
+            </form>
+            <div class="flex items-center justify-between mt-1.5 text-[11px] text-slate-400">
+                <span>Ketik untuk menyaring otomatis di halaman ini, atau tekan Enter / tombol Cari untuk pencarian menyeluruh.</span>
+                <span id="liveMatchCount" class="font-bold text-orange-600"></span>
+            </div>
         </div>
 
         <!-- TAB 1: KATALOG STOK SPARE PART -->
@@ -82,9 +130,9 @@
                                 <th class="py-3 px-4 text-center">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody id="sparePartTableBody" class="divide-y divide-slate-100">
                             @forelse($catalogs as $c)
-                                <tr class="hover:bg-slate-50/80 transition-colors {{ $c->stock <= $c->minimum_stock ? 'bg-rose-50/30' : '' }}">
+                                <tr class="sp-row hover:bg-slate-50/80 transition-colors {{ $c->stock <= $c->minimum_stock ? 'bg-rose-50/30' : '' }}" data-search="{{ strtolower($c->code . ' ' . $c->name . ' ' . $c->category . ' ' . ($c->location_bin ?? '')) }}">
                                     <!-- Kode -->
                                     <td class="py-3.5 px-4 font-black text-orange-700 whitespace-nowrap">
                                         {{ $c->code }}
@@ -177,9 +225,9 @@
                                 <th class="py-3 px-4 text-center">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody id="sparePartTableBody" class="divide-y divide-slate-100">
                             @forelse($usages as $sp)
-                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                <tr class="sp-row hover:bg-slate-50/80 transition-colors" data-search="{{ strtolower(($sp->part_name ?? '') . ' ' . ($sp->part_code ?? '') . ' ' . ($sp->machine?->name ?? '') . ' ' . ($sp->machine?->code ?? '') . ' ' . ($sp->user?->name ?? '') . ' ' . ($sp->repair?->ticket_number ?? '')) }}">
                                     <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">
                                         {{ $sp->replaced_date ? $sp->replaced_date->format('d M Y') : '-' }}
                                     </td>
@@ -244,4 +292,28 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('sparePartLiveSearch');
+    const rows = document.querySelectorAll('#sparePartTableBody .sp-row');
+    const matchInfo = document.getElementById('liveMatchCount');
+
+    if (input && rows.length > 0) {
+        input.addEventListener('input', function() {
+            const q = this.value.trim().toLowerCase();
+            let visible = 0;
+            rows.forEach(row => {
+                const hay = (row.dataset.search || row.textContent || '').toLowerCase();
+                const show = q === '' || hay.includes(q);
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            if (matchInfo) {
+                matchInfo.textContent = q === '' ? '' : (visible + ' part ditemukan di halaman ini');
+            }
+        });
+    }
+});
+</script>
 @endsection

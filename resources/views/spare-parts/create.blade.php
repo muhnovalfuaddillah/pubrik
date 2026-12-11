@@ -49,8 +49,12 @@
             </div>
 
             <!-- Baris Tambahan: Pilih dari Katalog Stok Gudang (Opsional) -->
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">{{ __('Ambil Dari Katalog Stok Spare Part (Opsional)') }}</label>
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700 uppercase">{{ __('Ambil Dari Katalog Stok Spare Part (Opsional)') }}</label>
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="catalogSearchBox" placeholder="Ketik nama atau kode part untuk filter pilihan katalog..." class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
                 <select id="catalog_selector" name="catalog_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-sky-500">
                     <option value="">-- {{ __('Input Manual / Tidak Mengurangi Stok Katalog') }} --</option>
                     @if(isset($catalogs))
@@ -141,6 +145,34 @@ document.addEventListener('DOMContentLoaded', function() {
     const partName = document.getElementById('part_name');
     const partCode = document.getElementById('part_code');
     const partUnit = document.getElementById('part_unit');
+    const catalogSearch = document.getElementById('catalogSearchBox');
+
+    if (catalogSearch && catalogSelect) {
+        const allCatOpts = Array.from(catalogSelect.options).map(opt => ({
+            value: opt.value,
+            text: opt.textContent,
+            name: opt.dataset.name || '',
+            code: opt.dataset.code || '',
+            unit: opt.dataset.unit || '',
+        }));
+        catalogSearch.addEventListener('input', function() {
+            const q = this.value.trim().toLowerCase();
+            const currentVal = catalogSelect.value;
+            catalogSelect.innerHTML = '';
+            allCatOpts.forEach(item => {
+                if (!item.value || q === '' || item.text.toLowerCase().includes(q)) {
+                    const o = document.createElement('option');
+                    o.value = item.value;
+                    o.textContent = item.text;
+                    if (item.name) o.dataset.name = item.name;
+                    if (item.code) o.dataset.code = item.code;
+                    if (item.unit) o.dataset.unit = item.unit;
+                    if (item.value === currentVal) o.selected = true;
+                    catalogSelect.appendChild(o);
+                }
+            });
+        });
+    }
 
     if (catalogSelect) {
         catalogSelect.addEventListener('change', function() {

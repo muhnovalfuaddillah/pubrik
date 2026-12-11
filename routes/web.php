@@ -84,11 +84,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/work-orders/{id}', [WorkOrderController::class, 'show'])->name('work-orders.show');
     Route::put('/work-orders/{id}/progress', [WorkOrderController::class, 'updateProgress'])->name('work-orders.progress');
 
-    // 7.5 Purchase Requisition (PR) - Alur Foto 3 Tahap (PR -> PO -> Close Order)
+    // 7.5 Purchase Requisition (PR) - Alur Foto 5 Tahap (PR -> Diajukan -> Hold -> PO -> Close Order / Barang Datang)
     Route::get('/pr', [PurchaseRequisitionController::class, 'index'])->name('pr.index');
     Route::get('/pr/create', [PurchaseRequisitionController::class, 'create'])->name('pr.create');
     Route::post('/pr', [PurchaseRequisitionController::class, 'store'])->name('pr.store');
     Route::get('/pr/{id}', [PurchaseRequisitionController::class, 'show'])->name('pr.show');
+    Route::get('/pr/{id}/edit', [PurchaseRequisitionController::class, 'edit'])->name('pr.edit');
+    Route::put('/pr/{id}', [PurchaseRequisitionController::class, 'update'])->name('pr.update');
+    Route::post('/pr/{id}/submit', [PurchaseRequisitionController::class, 'updateToSubmitted'])->name('pr.update-submitted');
+    Route::post('/pr/{id}/hold', [PurchaseRequisitionController::class, 'updateToHold'])->name('pr.update-hold');
     Route::post('/pr/{id}/po', [PurchaseRequisitionController::class, 'updateToPo'])->name('pr.update-po');
     Route::post('/pr/{id}/close', [PurchaseRequisitionController::class, 'updateToClosed'])->name('pr.update-close');
     Route::delete('/pr/{id}', [PurchaseRequisitionController::class, 'destroy'])->name('pr.destroy');

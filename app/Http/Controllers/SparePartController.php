@@ -15,9 +15,41 @@ class SparePartController extends Controller
     public function index(Request $request)
     {
         $tab = $request->get('tab', 'catalog'); // catalog or usage
+        $search = trim((string) $request->get('search', ''));
+        $category = $request->get('category', 'all');
+        $lowStockOnly = $request->boolean('low_stock');
 
-        $catalogs = SparePartCatalog::orderBy('category', 'asc')->orderBy('name', 'asc')->get();
-        $usages = SparePart::with(['machine', 'user', 'repair'])->latest('replaced_date')->paginate(15);
+        $catalogQuery = SparePartCatalog::orderBy('category', 'asc')->orderBy('name', 'asc');
+        if ($search !== '') {
+            $catalogQuery->where(function ($q) use ($search) {
+                $q->where('code', 'LIKE', "%{$search}%")
+                  ->orWhere('name', 'LIKE', "%{$search}%")
+                  ->orWhere('category', 'LIKE', "%{$search}%")
+                  ->orWhere('location_bin', 'LIKE', "%{$search}%");
+            });
+        }
+        if ($category && $category !== 'all') {
+            $catalogQuery->where('category', $category);
+        }
+        if ($lowStockOnly) {
+            $catalogQuery->whereColumn('stock', '<=', 'minimum_stock');
+        }
+        $catalogs = $catalogQuery->get();
+
+        $usageQuery = SparePart::with(['machine', 'user', 'repair'])->latest('replaced_date');
+        if ($search !== '') {
+            $usageQuery->where(function ($q) use ($search) {
+                $q->where('part_name', 'LIKE', "%{$search}%")
+                  ->orWhere('part_code', 'LIKE', "%{$search}%")
+                  ->orWhere('notes', 'LIKE', "%{$search}%")
+                  ->orWhereHas('machine', fn($m) => $m->where('code', 'LIKE', "%{$search}%")->orWhere('name', 'LIKE', "%{$search}%"))
+                  ->orWhereHas('user', fn($u) => $u->where('name', 'LIKE', "%{$search}%"))
+                  ->orWhereHas('repair', fn($r) => $r->where('ticket_number', 'LIKE', "%{$search}%"));
+            });
+        }
+        $usages = $usageQuery->paginate(15)->withQueryString();
+
+        $categories = SparePartCatalog::select('category')->distinct()->orderBy('category')->pluck('category');
 
         $stats = [
             'total_catalog' => SparePartCatalog::count(),
@@ -26,7 +58,7 @@ class SparePartController extends Controller
             'total_usages' => SparePart::count(),
         ];
 
-        return view('spare-parts.index', compact('tab', 'catalogs', 'usages', 'stats'));
+        return view('spare-parts.index', compact('tab', 'catalogs', 'usages', 'stats', 'search', 'category', 'lowStockOnly', 'categories'));
     }
 
     public function createCatalog()

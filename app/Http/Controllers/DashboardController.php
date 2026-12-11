@@ -167,9 +167,11 @@ class DashboardController extends Controller
         }
         $completedWorkOrders = (clone $completedWorkOrdersQuery)->take(4)->get();
 
-        // 5. Purchase Requisition (PR) Metrics
+        // 5. Purchase Requisition (PR) Metrics (5 Tahap)
         $prTotalCount = PurchaseRequisition::count();
         $prPendingCount = PurchaseRequisition::where('stage', 'pr')->count();
+        $prSubmittedCount = PurchaseRequisition::where('stage', 'submitted')->count();
+        $prHoldCount = PurchaseRequisition::where('stage', 'hold')->count();
         $poActiveCount = PurchaseRequisition::where('stage', 'po')->count();
         $prClosedCount = PurchaseRequisition::where('stage', 'closed')->count();
 
@@ -200,6 +202,8 @@ class DashboardController extends Controller
             'engineerRanking',
             'prTotalCount',
             'prPendingCount',
+            'prSubmittedCount',
+            'prHoldCount',
             'poActiveCount',
             'prClosedCount'
         ));

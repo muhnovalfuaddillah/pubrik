@@ -291,8 +291,12 @@
                     <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">Opsional</span>
                 </div>
 
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih dari Katalog Gudang (Opsional - Otomatis Potong Stok):</label>
+                <div class="space-y-1.5">
+                    <label class="block text-[11px] font-bold text-slate-600">Pilih dari Katalog Gudang (Opsional - Otomatis Potong Stok):</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                        <input type="text" id="repairCatalogSearch" placeholder="Ketik nama/kode part untuk mencari cepat..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:border-blue-500">
+                    </div>
                     <select id="repairCatalogSelect" name="catalog_part_id" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2">
                         <option value="">-- Input Manual Part (Tidak Mengurangi Stok Katalog) --</option>
                         @foreach($catalogs as $c)
@@ -404,6 +408,34 @@ document.addEventListener('DOMContentLoaded', function() {
     const partName = document.getElementById('repairPartName');
     const partCode = document.getElementById('repairPartCode');
     const partUnit = document.getElementById('repairPartUnit');
+    const repairCatSearch = document.getElementById('repairCatalogSearch');
+
+    if (repairCatSearch && catSel) {
+        const allRepairCatOpts = Array.from(catSel.options).map(opt => ({
+            value: opt.value,
+            text: opt.textContent,
+            name: opt.dataset.name || '',
+            code: opt.dataset.code || '',
+            unit: opt.dataset.unit || '',
+        }));
+        repairCatSearch.addEventListener('input', function() {
+            const q = this.value.trim().toLowerCase();
+            const currentVal = catSel.value;
+            catSel.innerHTML = '';
+            allRepairCatOpts.forEach(item => {
+                if (!item.value || q === '' || item.text.toLowerCase().includes(q)) {
+                    const o = document.createElement('option');
+                    o.value = item.value;
+                    o.textContent = item.text;
+                    if (item.name) o.dataset.name = item.name;
+                    if (item.code) o.dataset.code = item.code;
+                    if (item.unit) o.dataset.unit = item.unit;
+                    if (item.value === currentVal) o.selected = true;
+                    catSel.appendChild(o);
+                }
+            });
+        });
+    }
 
     if (catSel) {
         catSel.addEventListener('change', function() {

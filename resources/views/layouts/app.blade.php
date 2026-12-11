@@ -252,7 +252,7 @@
                 <a href="{{ route('pr.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('pr.*') ? 'bg-amber-600 text-white shadow-md shadow-amber-600/30 font-extrabold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                     <span class="w-6 text-center text-sm {{ request()->routeIs('pr.*') ? 'text-white' : 'text-amber-400' }}"><i class="fa-solid fa-file-invoice-dollar"></i></span>
                     <span class="flex-1">{{ __('Purchase Requisition (PR)') }}</span>
-                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-extrabold">3 TAHAP</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-extrabold">5 TAHAP</span>
                 </a>
             </div>
 
@@ -408,7 +408,7 @@
                             </div>
                             <a href="{{ route('pr.index') }}" class="flex items-center justify-between px-3.5 py-2 text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-900 font-bold rounded-lg mx-1 transition-colors">
                                 <span class="flex items-center gap-2"><i class="fa-solid fa-file-invoice-dollar text-amber-500 w-4"></i> {{ __('Purchase Requisition (PR)') }}</span>
-                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold">{{ __('3 Tahap Foto') }}</span>
+                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold">{{ __('5 Tahap') }}</span>
                             </a>
                             <a href="{{ route('checklists.index') }}" class="flex items-center gap-2 px-3.5 py-2 text-xs text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 font-bold rounded-lg mx-1 transition-colors">
                                 <i class="fa-solid fa-clipboard-check text-emerald-500 w-4"></i> {{ __('Checklist Maintenance') }}
